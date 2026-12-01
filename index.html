@@ -56,6 +56,9 @@
   .topbar{height:44px;display:flex;align-items:center;gap:12px}
   .brand{font-weight:800;font-size:17px;letter-spacing:-.02em}
   .brand b{color:var(--primary)}
+  .brand{display:flex;align-items:center}
+  .brand-en{margin-left:8px;padding-left:8px;border-left:1.5px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink-3);line-height:14px}
+  .brand-en i{font-style:normal;color:var(--primary)}
   .clock{margin-left:auto;font-size:13px;color:var(--ink-2);background:var(--surface);padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
 
   .spacer{flex:1}
@@ -142,7 +145,7 @@
   <!-- 1. 시작 화면 -->
   <section class="screen active" id="s-start" aria-label="시작">
     <div class="topbar">
-      <div class="brand">잇<b>쑤</b></div>
+      <div class="brand">잇<b>쑤</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
       <div class="clock" id="clock">🕛 12:00</div>
     </div>
     <div class="hero-emoji" aria-hidden="true"><span>🍚</span><span>🍜</span><span>🥗</span></div>
@@ -183,7 +186,7 @@
   <!-- 4. 결과 화면 -->
   <section class="screen" id="s-result" aria-label="추천 결과">
     <div class="topbar">
-      <div class="brand">잇<b>쑤</b></div>
+      <div class="brand">잇<b>쑤</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
       <div class="clock">오늘의 점심</div>
     </div>
     <p class="result-head">오늘 점심은 이거예요!</p>
