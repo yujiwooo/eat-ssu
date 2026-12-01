@@ -37,13 +37,18 @@
     position:relative;max-width:420px;min-height:100dvh;margin:0 auto;
     background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
   }
+  .app{width:100%}
   @media (min-width:480px){
-    body{display:flex;align-items:center;justify-content:center;padding:24px}
-    .app{min-height:820px;height:820px;border-radius:36px;box-shadow:0 30px 80px rgba(60,30,10,.18)}
+    body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+      background:radial-gradient(circle at 20% 20%,#FBE3D6 0,transparent 40%),radial-gradient(circle at 80% 80%,#F7DCCB 0,transparent 40%),#EFE7E1}
+    .app{width:420px;min-height:0;height:min(820px,calc(100dvh - 48px));border-radius:36px;box-shadow:0 30px 80px rgba(60,30,10,.18)}
   }
 
   .screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 24px 24px;
     opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .28s ease,transform .28s ease}
+  .screen{overflow-y:auto;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .actions{margin-top:16px}
   .screen.active{opacity:1;transform:none;pointer-events:auto}
   .screen.leave{opacity:0;transform:translateX(-24px)}
   @media (prefers-reduced-motion:reduce){.screen{transition:none}}
@@ -128,6 +133,7 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   .credit{font-size:11px;color:var(--ink-3);text-align:center;margin-top:8px}
+  @media (max-height:760px){.card{padding:20px 20px}.card .big{font-size:64px}.card h2{margin-top:10px;font-size:28px}.facts{margin-top:14px}.hero-emoji{margin:20px 0 16px;font-size:52px}}
 </style>
 </head>
 <body>
