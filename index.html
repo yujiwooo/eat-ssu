@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잇쑤 · 10초 점심 결정기</title>
+<meta name="description" content="점심시간이 짧은 직장인을 위한 10초 점심 메뉴 결정기">
+<meta name="theme-color" content="#FFF7F2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#FFF7F2;
+    --surface:#FFFFFF;
+    --ink:#1B1B1F;
+    --ink-2:#55555E;
+    --ink-3:#8C8C96;
+    --line:#EEE6E0;
+    --primary:#E5481F;      /* 메인 CTA 색: 식욕을 돋우는 토마토 오렌지 */
+    --primary-press:#C93B15;
+    --primary-soft:#FFE7DE;
+    --chip:#F4EEEA;
+    --radius:20px;
+    --shadow:0 8px 24px rgba(60,30,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    background:#EFE7E1;color:var(--ink);
+    -webkit-font-smoothing:antialiased;word-break:keep-all;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  a{color:inherit}
+
+  /* 휴대폰 한 화면 크기로 고정된 앱 프레임 */
+  .app{
+    position:relative;max-width:420px;min-height:100dvh;margin:0 auto;
+    background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+  }
+  @media (min-width:480px){
+    body{display:flex;align-items:center;justify-content:center;padding:24px}
+    .app{min-height:820px;height:820px;border-radius:36px;box-shadow:0 30px 80px rgba(60,30,10,.18)}
+  }
+
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 24px 24px;
+    opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .28s ease,transform .28s ease}
+  .screen.active{opacity:1;transform:none;pointer-events:auto}
+  .screen.leave{opacity:0;transform:translateX(-24px)}
+  @media (prefers-reduced-motion:reduce){.screen{transition:none}}
+
+  .topbar{height:44px;display:flex;align-items:center;gap:12px}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .brand b{color:var(--primary)}
+  .clock{margin-left:auto;font-size:13px;color:var(--ink-2);background:var(--surface);padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+
+  .spacer{flex:1}
+
+  /* ---------- 공통 버튼 위계 ---------- */
+  .btn{width:100%;height:58px;border-radius:16px;font-size:17px;font-weight:700;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s, background .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(229,72,31,.32)}
+  .btn-primary:hover{background:var(--primary-press)}
+  .btn-secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);height:52px;font-size:16px;font-weight:600}
+  .btn-text{height:40px;font-size:14px;font-weight:500;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+  .btn:focus-visible,.option:focus-visible,.back:focus-visible{outline:3px solid #1B1B1F;outline-offset:3px}
+
+  /* ---------- 시작 화면 ---------- */
+  .hero-emoji{font-size:64px;line-height:1;margin:40px 0 24px;display:flex;gap:6px}
+  .hero-emoji span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+  .hero-emoji span:nth-child(2){animation-delay:.2s}
+  .hero-emoji span:nth-child(3){animation-delay:.4s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  h1{font-size:32px;line-height:1.3;font-weight:800;letter-spacing:-.03em}
+  h1 em{font-style:normal;color:var(--primary)}
+  .lead{margin-top:14px;font-size:17px;line-height:1.6;color:var(--ink-2)}
+  .why{margin-top:28px;display:grid;gap:10px}
+  .why li{list-style:none;display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--ink-2);border:1px solid var(--line)}
+  .why li b{color:var(--ink)}
+  .why .ico{font-size:20px}
+  .cta-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-bottom:10px}
+
+  /* ---------- 질문 화면 ---------- */
+  .back{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-left:-8px}
+  .progress{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .35s ease}
+  .step{font-size:13px;font-weight:700;color:var(--ink-3);min-width:32px;text-align:right}
+  .q-label{margin-top:36px;font-size:14px;font-weight:700;color:var(--primary)}
+  .q-title{margin-top:8px;font-size:27px;line-height:1.35;font-weight:800;letter-spacing:-.03em}
+  .q-sub{margin-top:8px;font-size:15px;color:var(--ink-3)}
+  .options{margin-top:28px;display:grid;gap:12px}
+  .option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);
+    border:1.5px solid var(--line);border-radius:18px;padding:18px;transition:border-color .15s,background .15s,transform .12s}
+  .option:hover{border-color:#E9C9BC}
+  .option:active{transform:scale(.985)}
+  .option.selected{border-color:var(--primary);background:var(--primary-soft)}
+  .option .oi{font-size:28px;width:44px;height:44px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .option.selected .oi{background:#fff}
+  .option .ot{font-size:17px;font-weight:700}
+  .option .od{font-size:13px;color:var(--ink-3);margin-top:2px}
+  .tap-hint{text-align:center;font-size:13px;color:var(--ink-3)}
+
+  /* ---------- 로딩 ---------- */
+  .loading{align-items:center;justify-content:center;text-align:center}
+  .slot{font-size:84px;height:100px;overflow:hidden}
+  .loading p{margin-top:18px;font-size:18px;font-weight:700}
+  .loading small{display:block;margin-top:6px;color:var(--ink-3);font-size:14px}
+
+  /* ---------- 결과 ---------- */
+  .result-head{margin-top:8px;font-size:15px;font-weight:700;color:var(--primary)}
+  .card{margin-top:14px;background:var(--surface);border-radius:28px;padding:28px 24px;box-shadow:var(--shadow);text-align:center;position:relative}
+  .card .big{font-size:88px;line-height:1;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .card h2{margin-top:16px;font-size:32px;font-weight:800;letter-spacing:-.03em}
+  .card .desc{margin-top:8px;font-size:15px;color:var(--ink-2);line-height:1.5}
+  .facts{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fact{background:var(--chip);border-radius:14px;padding:12px}
+  .fact small{display:block;font-size:12px;color:var(--ink-3)}
+  .fact b{display:block;margin-top:2px;font-size:16px}
+  .reason{margin-top:18px;font-size:14px;color:var(--ink-2);line-height:1.6}
+  .reason .tag{display:inline-block;background:var(--primary-soft);color:var(--primary-press);font-weight:700;padding:3px 9px;border-radius:999px;margin:2px}
+  .actions{display:grid;gap:10px}
+  .actions .row{display:flex;justify-content:center}
+
+  /* ---------- 토스트 ---------- */
+  .toast{position:absolute;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:14px;font-size:14px;transition:.25s;white-space:nowrap;pointer-events:none;z-index:10}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .credit{font-size:11px;color:var(--ink-3);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+
+  <!-- 1. 시작 화면 -->
+  <section class="screen active" id="s-start" aria-label="시작">
+    <div class="topbar">
+      <div class="brand">잇<b>쑤</b></div>
+      <div class="clock" id="clock">🕛 12:00</div>
+    </div>
+    <div class="hero-emoji" aria-hidden="true"><span>🍚</span><span>🍜</span><span>🥗</span></div>
+    <h1>점심 메뉴 고민,<br><em>10초</em>면 끝나요</h1>
+    <p class="lead">짧은 점심시간, 메뉴 고르다 10분 쓰지 마세요.<br>질문 3개에 답하면 오늘 먹을 메뉴 하나를 딱 정해드려요.</p>
+    <ul class="why">
+      <li><span class="ico">⏱️</span><span><b>남은 시간</b>에 맞춰 빨리 나오는 메뉴로</span></li>
+      <li><span class="ico">💸</span><span><b>예산</b> 안에서 고민 없이</span></li>
+      <li><span class="ico">📍</span><span>결과에서 바로 <b>근처 식당</b>까지</span></li>
+    </ul>
+    <div class="spacer"></div>
+    <p class="cta-hint">로그인 없이 · 탭 3번이면 끝</p>
+    <button class="btn btn-primary" id="startBtn">질문 3개로 점심 정하기 →</button>
+  </section>
+
+  <!-- 2. 질문 화면 (하나의 화면을 질문마다 다시 그림) -->
+  <section class="screen" id="s-question" aria-label="질문">
+    <div class="topbar">
+      <button class="back" id="backBtn" aria-label="이전으로">←</button>
+      <div class="progress" aria-hidden="true"><i id="bar" style="width:33%"></i></div>
+      <div class="step" id="stepText">1/3</div>
+    </div>
+    <p class="q-label" id="qLabel">Q1. 시간</p>
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-sub" id="qSub"></p>
+    <div class="options" id="options" role="list"></div>
+    <div class="spacer"></div>
+    <p class="tap-hint">고르면 바로 다음으로 넘어가요</p>
+  </section>
+
+  <!-- 3. 로딩 -->
+  <section class="screen loading" id="s-loading" aria-label="고르는 중">
+    <div class="slot" id="slot" aria-hidden="true">🍱</div>
+    <p>조건에 맞는 메뉴 고르는 중…</p>
+    <small id="loadingSub">시간 · 예산 · 취향을 맞춰보고 있어요</small>
+  </section>
+
+  <!-- 4. 결과 화면 -->
+  <section class="screen" id="s-result" aria-label="추천 결과">
+    <div class="topbar">
+      <div class="brand">잇<b>쑤</b></div>
+      <div class="clock">오늘의 점심</div>
+    </div>
+    <p class="result-head">오늘 점심은 이거예요!</p>
+    <div class="card" aria-live="polite">
+      <div class="big" id="rEmoji">🍲</div>
+      <h2 id="rName">김치찌개</h2>
+      <p class="desc" id="rDesc"></p>
+      <div class="facts">
+        <div class="fact"><small>평균 식사 시간</small><b id="rTime"></b></div>
+        <div class="fact"><small>예상 가격</small><b id="rPrice"></b></div>
+      </div>
+      <p class="reason" id="rReason"></p>
+    </div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="mapBtn">📍 근처 김치찌개 식당 찾기</button>
+      <button class="btn btn-secondary" id="againBtn">🔄 같은 조건으로 다른 메뉴 보기</button>
+      <div class="row"><button class="btn-text" id="restartBtn">처음부터 다시 고르기</button></div>
+    </div>
+    <p class="credit">지도 검색: 네이버 지도 · 이모지: 시스템 기본 이모지</p>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<script>
+/* ---------- 질문 데이터 ---------- */
+const QUESTIONS = [
+  { key:'time', label:'Q1. 시간', title:'점심에 쓸 수 있는\n시간은 얼마나 돼요?', sub:'이동·대기 시간까지 포함해서 골라주세요',
+    options:[
+      {v:'short', icon:'⚡', t:'30분도 빠듯해요', d:'주문하면 바로 나오는 메뉴'},
+      {v:'mid',   icon:'🕐', t:'40분 정도 있어요', d:'평범한 점심시간'},
+      {v:'long',  icon:'☕', t:'1시간 꽉 채워 쓸래요', d:'조금 기다려도 괜찮아요'},
+    ]},
+  { key:'price', label:'Q2. 예산', title:'오늘 점심 예산은\n어느 정도예요?', sub:'1인 기준이에요',
+    options:[
+      {v:'low',  icon:'🪙', t:'1만 원 이하', d:'가볍게, 알뜰하게'},
+      {v:'mid',  icon:'💵', t:'1만 ~ 1만 5천 원', d:'보통 점심 가격'},
+      {v:'high', icon:'💳', t:'오늘은 상관없어요', d:'법카 or 나에게 주는 보상'},
+    ]},
+  { key:'taste', label:'Q3. 취향', title:'지금 가장\n당기는 건 뭐예요?', sub:'딱 하나만 골라주세요',
+    options:[
+      {v:'rice',  icon:'🍚', t:'든든한 밥', d:'오후까지 배부르게'},
+      {v:'soup',  icon:'🍲', t:'뜨끈한 국물', d:'속을 풀어주는 한 그릇'},
+      {v:'noodle',icon:'🍜', t:'후루룩 면', d:'빠르고 간단하게'},
+      {v:'light', icon:'🥗', t:'가벼운 한 끼', d:'오후에 졸리지 않게'},
+    ]},
+];
+
+/* ---------- 메뉴 데이터 (time: 가능한 시간대, price: 가격대, taste: 종류) ---------- */
+const MENUS = [
+  {n:'김치찌개', e:'🍲', taste:'soup', time:['short','mid','long'], price:['low','mid'], t:'20분', p:'9,000원 안팎', d:'밥 한 공기 뚝딱, 실패 없는 한국인의 점심'},
+  {n:'순댓국', e:'🥘', taste:'soup', time:['mid','long'], price:['low','mid'], t:'25분', p:'10,000원 안팎', d:'든든하고 뜨끈한 국밥 한 그릇'},
+  {n:'쌀국수', e:'🍜', taste:'soup', time:['short','mid'], price:['mid'], t:'20분', p:'11,000원 안팎', d:'맑은 국물로 속까지 개운하게'},
+  {n:'갈비탕', e:'🍖', taste:'soup', time:['mid','long'], price:['mid','high'], t:'30분', p:'14,000원 안팎', d:'오늘은 나를 위한 보양식'},
+  {n:'샤브샤브', e:'🫕', taste:'soup', time:['long'], price:['high'], t:'50분', p:'18,000원 안팎', d:'시간 여유 있을 때 즐기는 따뜻한 점심'},
+  {n:'부대찌개', e:'🌶️', taste:'soup', time:['mid','long'], price:['low','mid'], t:'30분', p:'10,000원 안팎', d:'동료와 함께라면 더 맛있는 메뉴'},
+
+  {n:'제육볶음', e:'🍛', taste:'rice', time:['short','mid'], price:['low','mid'], t:'20분', p:'9,000원 안팎', d:'달달 매콤, 오후 업무 버틸 에너지'},
+  {n:'돈가스', e:'🍱', taste:'rice', time:['mid','long'], price:['mid'], t:'25분', p:'11,000원 안팎', d:'바삭하게 기분 전환하는 점심'},
+  {n:'김밥 + 라면', e:'🍙', taste:'rice', time:['short'], price:['low'], t:'15분', p:'7,000원 안팎', d:'빠르고 저렴한 분식 정석 조합'},
+  {n:'비빔밥', e:'🥗', taste:'rice', time:['short','mid'], price:['low','mid'], t:'20분', p:'9,500원 안팎', d:'채소 듬뿍, 든든한데 부담 없이'},
+  {n:'덮밥', e:'🍚', taste:'rice', time:['short','mid'], price:['low','mid'], t:'15분', p:'10,000원 안팎', d:'한 그릇으로 빠르게 끝내는 점심'},
+  {n:'초밥', e:'🍣', taste:'rice', time:['long'], price:['high'], t:'40분', p:'17,000원 안팎', d:'바쁜 한 주, 오늘은 좀 특별하게'},
+  {n:'한정식 백반', e:'🥢', taste:'rice', time:['mid','long'], price:['mid','high'], t:'35분', p:'13,000원 안팎', d:'반찬 여러 가지로 집밥처럼'},
+
+  {n:'칼국수', e:'🍜', taste:'noodle', time:['short','mid'], price:['low','mid'], t:'20분', p:'9,000원 안팎', d:'뜨끈한 면발에 김치 한 조각'},
+  {n:'냉면', e:'🧊', taste:'noodle', time:['short','mid'], price:['mid'], t:'15분', p:'12,000원 안팎', d:'빨리 나오고 빨리 먹는 시원한 한 그릇'},
+  {n:'짜장면', e:'🥡', taste:'noodle', time:['short','mid'], price:['low'], t:'15분', p:'7,500원 안팎', d:'주문하면 바로 나오는 스피드 메뉴'},
+  {n:'우동', e:'🍥', taste:'noodle', time:['short'], price:['low','mid'], t:'15분', p:'8,500원 안팎', d:'부드럽고 가볍게 후루룩'},
+  {n:'파스타', e:'🍝', taste:'noodle', time:['long'], price:['mid','high'], t:'45분', p:'16,000원 안팎', d:'여유 있는 날, 분위기 내는 점심'},
+  {n:'라멘', e:'🍜', taste:'noodle', time:['mid','long'], price:['mid','high'], t:'30분', p:'13,000원 안팎', d:'진한 국물이 당기는 날에'},
+
+  {n:'샐러드', e:'🥗', taste:'light', time:['short','mid'], price:['mid','high'], t:'15분', p:'11,000원 안팎', d:'오후 회의에 졸리지 않게 가볍게'},
+  {n:'샌드위치', e:'🥪', taste:'light', time:['short'], price:['low','mid'], t:'10분', p:'7,500원 안팎', d:'자리에서도 먹을 수 있는 최단 시간 메뉴'},
+  {n:'포케', e:'🥙', taste:'light', time:['short','mid'], price:['mid','high'], t:'20분', p:'13,000원 안팎', d:'가볍지만 배는 든든하게'},
+  {n:'편의점 도시락', e:'🏪', taste:'light', time:['short'], price:['low'], t:'10분', p:'5,000원 안팎', d:'남은 시간은 산책이나 낮잠에'},
+  {n:'월남쌈', e:'🌯', taste:'light', time:['long'], price:['mid','high'], t:'40분', p:'15,000원 안팎', d:'채소 가득, 천천히 즐기는 한 끼'},
+];
+
+const LABEL = {
+  time:{short:'30분 이내', mid:'40분 정도', long:'1시간 여유'},
+  price:{low:'1만 원 이하', mid:'1만~1.5만 원', high:'예산 자유'},
+  taste:{rice:'든든한 밥', soup:'뜨끈한 국물', noodle:'후루룩 면', light:'가벼운 한 끼'},
+};
+
+/* ---------- 상태 ---------- */
+let step = 0;
+const answers = {};
+let seen = [];
+let current = null;
+
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    if(s.classList.contains('active') && s.id!==id){ s.classList.remove('active'); s.classList.add('leave'); setTimeout(()=>s.classList.remove('leave'),300); }
+  });
+  $(id).classList.add('active');
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* 현재 시각 표시: '점심시간'이라는 맥락을 보여줌 */
+function tick(){ const d=new Date(); $('clock').textContent='🕛 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+tick(); setInterval(tick,30000);
+
+function renderQuestion(){
+  const q = QUESTIONS[step];
+  $('qLabel').textContent = q.label;
+  $('qTitle').innerHTML = q.title.replace('\n','<br>');
+  $('qSub').textContent = q.sub;
+  $('stepText').textContent = (step+1)+'/3';
+  $('bar').style.width = ((step+1)/3*100)+'%';
+  const box = $('options'); box.innerHTML='';
+  q.options.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='option'+(answers[q.key]===o.v?' selected':''); b.setAttribute('role','listitem');
+    b.innerHTML=`<span class="oi">${o.icon}</span><span><div class="ot">${o.t}</div><div class="od">${o.d}</div></span>`;
+    b.onclick=()=>choose(q.key,o.v,b);
+    box.appendChild(b);
+  });
+}
+function choose(key,v,el){
+  answers[key]=v;
+  document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  setTimeout(()=>{
+    if(step<2){ step++; renderQuestion(); }
+    else { seen=[]; runLoading(); }
+  },220);
+}
+
+/* 점수 계산: 세 조건이 모두 맞으면 3점. 맞는 메뉴가 없으면 가장 가까운 메뉴를 고름 */
+function pick(){
+  const scored = MENUS.filter(m=>!seen.includes(m.n)).map(m=>({m, s:
+    (m.taste===answers.taste?3:0) + (m.time.includes(answers.time)?2:0) + (answers.price==='high' || m.price.includes(answers.price)?2:0)
+  }));
+  if(!scored.length){ seen=[]; return pick(); }
+  const best=Math.max(...scored.map(x=>x.s));
+  const top=scored.filter(x=>x.s===best);
+  return top[Math.floor(Math.random()*top.length)].m;
+}
+
+function runLoading(){
+  show('s-loading');
+  const pool=['🍚','🍜','🍲','🥗','🍣','🍝','🥪','🍛'];
+  let i=0; const h=setInterval(()=>{ $('slot').textContent=pool[i++%pool.length]; },90);
+  setTimeout(()=>{ clearInterval(h); showResult(pick()); },1100);
+}
+
+function showResult(m){
+  current=m; seen.push(m.n);
+  $('rEmoji').textContent=m.e;
+  $('rEmoji').style.animation='none'; void $('rEmoji').offsetWidth; $('rEmoji').style.animation='';
+  $('rName').textContent=m.n;
+  $('rDesc').textContent=m.d;
+  $('rTime').textContent=m.t;
+  $('rPrice').textContent=m.p;
+  const fit = [];
+  if(m.time.includes(answers.time)) fit.push(LABEL.time[answers.time]);
+  if(answers.price==='high'||m.price.includes(answers.price)) fit.push(LABEL.price[answers.price]);
+  if(m.taste===answers.taste) fit.push(LABEL.taste[answers.taste]);
+  $('rReason').innerHTML = fit.length===3
+    ? '고른 조건에 딱 맞아요<br>'+fit.map(f=>`<span class="tag">${f}</span>`).join('')
+    : '조건에 가장 가까운 메뉴예요<br>'+fit.map(f=>`<span class="tag">${f}</span>`).join('');
+  $('mapBtn').textContent='📍 근처 '+m.n.replace(' + ',' ')+' 식당 찾기';
+  show('s-result');
+}
+
+/* ---------- 이벤트 ---------- */
+$('startBtn').onclick=()=>{ step=0; for(const k in answers) delete answers[k]; renderQuestion(); show('s-question'); };
+$('backBtn').onclick=()=>{ if(step>0){ step--; renderQuestion(); } else show('s-start'); };
+$('againBtn').onclick=()=>{ runLoading(); };
+$('restartBtn').onclick=()=>{ show('s-start'); };
+$('mapBtn').onclick=()=>{
+  const q=encodeURIComponent(current.n.split(' + ')[0]);
+  window.open('https://map.naver.com/p/search/'+q,'_blank','noopener');
+  toast('지도를 열었어요. 맛있는 점심 되세요! 🍽️');
+};
+</script>
+</body>
+</html>
