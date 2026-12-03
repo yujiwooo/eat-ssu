@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>잇쑤 · 10초 점심 결정기</title>
+<title>잇쓔 · 10초 점심 결정기</title>
 <meta name="description" content="점심시간이 짧은 직장인을 위한 10초 점심 메뉴 결정기">
 <meta name="theme-color" content="#FFF7F2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -150,7 +150,7 @@
   <!-- 1. 시작 화면 -->
   <section class="screen active" id="s-start" aria-label="시작">
     <div class="topbar">
-      <div class="brand">잇<b>쑤</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
+      <div class="brand">잇<b>쓔</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
       <div class="clock" id="clock">🕛 12:00</div>
     </div>
     <div class="hero-emoji" aria-hidden="true"><span>🍚</span><span>🍜</span><span>🥗</span></div>
@@ -191,7 +191,7 @@
   <!-- 4. 결과 화면 -->
   <section class="screen" id="s-result" aria-label="추천 결과">
     <div class="topbar">
-      <div class="brand">잇<b>쑤</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
+      <div class="brand">잇<b>쓔</b><span class="brand-en" lang="en">eat-<i>ssu</i></span></div>
       <div class="clock">오늘의 점심</div>
     </div>
     <p class="result-head">오늘 점심은 이거예요!</p>
@@ -363,7 +363,7 @@ function showResult(m){
 }
 
 /* 영업 시간 안내: 실제 가게별 영업 정보는 지도 앱이 가지고 있으므로,
-   잇쑤는 '지금 시각'을 기준으로 주의가 필요한 시간대만 알려주고 지도에서 '영업중' 필터를 켜도록 안내함 */
+   잇쓔는 '지금 시각'을 기준으로 주의가 필요한 시간대만 알려주고 지도에서 '영업중' 필터를 켜도록 안내함 */
 function seoulHour(){
   try{ return Number(new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date())); }
   catch(e){ return new Date().getHours(); }
